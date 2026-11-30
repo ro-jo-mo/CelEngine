@@ -46,7 +46,7 @@ spawn_asset(Resource<World>& world,
         server->add_scene_to_entity(child.get(), helmet);
     });
     server->add_scene_to_entity(
-        world->spawn(Position{ 0, 0, 10 })
+        world->spawn(Position{ 0, 0, 5 })
             .with_children([](ChildBuilder builder) {
                 builder.spawn(RotateMe{})
                     .with_children([](ChildBuilder builder) {
@@ -54,17 +54,22 @@ spawn_asset(Resource<World>& world,
                             Position{ 2, 0, 0 },
                             Renderer::PointLight{ .colour = { 0, 0, 1 },
                                                   .intensity = 2.0 });
+                        builder.spawn(
+                            Position{ -2, 0, 0 },
+                            Renderer::PointLight{ .colour = { 1, 0, 0 },
+                                                  .intensity = 2.0 });
                     });
             })
             .get(),
         helmet);
 
-    server->add_scene_to_entity(world->spawn(Position{ 0, 0, 5 }).get(), horse);
+    server->add_scene_to_entity(
+        world->spawn(Position{ 0, 0, 15 }, RotateMe{}).get(), horse);
 
     world->spawn(Renderer::DirectionalLight{
         .direction = glm::normalize(glm::vec3{ 0, -1, -0.2 }),
-        .colour = { 1, 0.6, 0.6 },
-        .intensity = 1 });
+        .colour = { 1, 0.9, 0.85 },
+        .intensity = .1 });
 }
 
 void
@@ -128,21 +133,10 @@ camera_controller(
     }
 
     if (input->mouse_button_down(SDL_BUTTON_RIGHT)) {
-        static bool toggle = false;
-        toggle = !toggle;
-        SDL_SetWindowRelativeMouseMode(window->window, toggle);
+        using enum Renderer::Window::CursorState::GrabMode;
+        auto& grabMode = window->cursorState.grabMode;
+        grabMode = grabMode == Locked ? Off : Locked;
     }
-}
-
-// UI is just a system. Toggle with F1
-void
-debug_ui(Resource<Ui::DebugUi>& ui)
-{
-    if (!ui->visible) {
-        return;
-    }
-
-    ImGui::ShowDemoWindow();
 }
 
 class MyPlugin
@@ -154,7 +148,6 @@ class MyPlugin
         manager.add_system(Startup::Start, spawn_asset);
         manager.add_system(MainUpdate::Update, spin_it);
         manager.add_system(MainUpdate::Last, camera_controller);
-        manager.add_system(MainUpdate::Update, debug_ui);
     }
 };
 

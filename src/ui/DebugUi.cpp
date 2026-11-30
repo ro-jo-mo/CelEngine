@@ -97,7 +97,9 @@ is_keyboard_event(const SDL_Event& event)
 }
 
 void
-Cel::Ui::debug_ui_begin(Resource<DebugUi>& ui, Resource<Input::Input>& input)
+Cel::Ui::debug_ui_begin(Resource<DebugUi>& ui,
+                        Resource<Input::Input>& input,
+                        Resource<Renderer::Window>& window)
 {
     // Runs before input state is applied, so look for the toggle in the raw
     // events. The toggle key is consumed
@@ -110,7 +112,17 @@ Cel::Ui::debug_ui_begin(Resource<DebugUi>& ui, Resource<Input::Input>& input)
         }
     }
 
-    // Always feed ImGui so its internal key/mouse state stays consistent
+    // Free the cursor while the UI is shown, restoring the previous state on
+    // hide. Applied to SDL later in the frame by apply_cursor_state
+    if (ui->visible && !ui->savedCursorState) {
+        ui->savedCursorState = window->cursorState;
+        window->cursorState = {};
+    } else if (!ui->visible && ui->savedCursorState) {
+        window->cursorState = *ui->savedCursorState;
+        ui->savedCursorState.reset();
+    }
+
+    // Always feed ImGui so its internal state is consistent
     for (const Input::InputEvent& inputEvent : input->events()) {
         ImGui_ImplSDL3_ProcessEvent(&inputEvent.event);
     }
@@ -123,12 +135,11 @@ Cel::Ui::debug_ui_begin(Resource<DebugUi>& ui, Resource<Input::Input>& input)
         return;
     }
 
-    // ImGui updates its capture flags in NewFrame from the events above, so
-    // these reflect whether this frame's input landed on an ImGui window
+    // Consume all input events
     const ImGuiIO& io = ImGui::GetIO();
     for (Input::InputEvent& inputEvent : input->events()) {
-        if ((io.WantCaptureMouse && is_mouse_event(inputEvent.event)) ||
-            (io.WantCaptureKeyboard && is_keyboard_event(inputEvent.event))) {
+        if (is_mouse_event(inputEvent.event) ||
+            is_keyboard_event(inputEvent.event)) {
             inputEvent.consumed = true;
         }
     }
@@ -153,8 +164,7 @@ Cel::Ui::debug_ui_end(Resource<Renderer::RenderExtent>& extent)
 
     // The SDL backend sizes the display from the window, but we draw into the
     // final image, which is window pixels * render scale. Map display
-    // coordinates onto the final image so scissor rects are correct. Only the
-    // draw data is changed, so font rasterisation density is unaffected
+    // coordinates onto the final image so scissor rects are correct.
     if (drawData->DisplaySize.x > 0 && drawData->DisplaySize.y > 0) {
         drawData->FramebufferScale = {
             static_cast<float>(extent->extent.width) / drawData->DisplaySize.x,

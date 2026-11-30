@@ -82,6 +82,8 @@ class PassServer
         VulkanResourceManager& manager,
         Asset::SharedAssetData& shared);
 
+    void cleanup();
+
   private:
     // Returns an unused command buffer. Used purely for the pre and post pass
     // cmd buffers recorded during graph execution
@@ -115,7 +117,7 @@ class PassServer
     std::array<uint32_t, 16> queueToIndex;
 
     // A timeline semaphore for each queue
-    std::array<Semaphore, 16> semaphores;
+    std::array<Semaphore, 16> semaphores{};
 
     // Synchronisation for our frames in flight
     std::array<VkSemaphore, FRAMES_IN_FLIGHT> acquireSemaphores;

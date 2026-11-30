@@ -4,8 +4,11 @@
 #include "ecs/Query.h"
 #include "ecs/Resource.h"
 
+#include <cstdint>
+
 namespace Cel::Renderer {
 struct RenderExtent;
+struct RenderSettings;
 class VulkanResourceManager;
 }
 namespace Cel::Renderer::RenderGraph {
@@ -39,6 +42,7 @@ register_draw_mesh_pass(Resource<Asset::AssetServer>& server,
 void
 draw_mesh(Query<Get<Entity, Handle<Asset::Primitive>, Handle<Asset::Material>>>&
               renderables,
-          ParallelResource<RenderGraph::PassServer>& passServer);
+          ParallelResource<RenderGraph::PassServer>& passServer,
+          Resource<RenderSettings>& settings);
 
 }

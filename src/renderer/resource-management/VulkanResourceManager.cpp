@@ -274,3 +274,11 @@ Cel::Renderer::VulkanResourceManager::alias_resource(
 
     return UINT32_MAX;
 }
+
+void
+Cel::Renderer::VulkanResourceManager::cleanup()
+{
+
+    bufferPool.cleanup();
+    imagePool.cleanup();
+}

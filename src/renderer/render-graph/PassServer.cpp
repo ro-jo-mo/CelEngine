@@ -449,6 +449,28 @@ Cel::Renderer::RenderGraph::PassServer::update_frame(
 
     indiceBuffer = shared.indexBuffer.buffer.buffer;
 }
+void
+Cel::Renderer::RenderGraph::PassServer::cleanup()
+{
+    for (const auto fence : fences) {
+        vkDestroyFence(device, fence, nullptr);
+    }
+
+    for (const auto semaphore : acquireSemaphores) {
+        vkDestroySemaphore(device, semaphore, nullptr);
+    }
+
+    for (const auto& semaphore : semaphores) {
+        if (semaphore.semaphore == nullptr) {
+            continue;
+        }
+        vkDestroySemaphore(device, semaphore.semaphore, nullptr);
+    }
+
+    for (const auto pool : commandPools) {
+        vkDestroyCommandPool(device, pool, nullptr);
+    }
+}
 
 VkCommandBuffer
 Cel::Renderer::RenderGraph::PassServer::get_prepost_cmd_buffer(

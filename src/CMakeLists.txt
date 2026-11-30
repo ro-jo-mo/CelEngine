@@ -124,6 +124,7 @@ target_sources(${PROJECT_NAME}
         "renderer/resource-management/VulkanResourceManager.cpp"
         "renderer/resource-management/PipelineBuilder.cpp"
         "renderer/resource-management/MegaBuffer.cpp"
+        "renderer/resource-management/Settings.cpp"
 )
 
 # -=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=

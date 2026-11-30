@@ -8,6 +8,7 @@
 #include "renderer/render-graph/RenderGraph.h"
 #include "renderer/resource-management/PipelineBuilder.h"
 #include "renderer/resource-management/Queues.h"
+#include "renderer/resource-management/Settings.h"
 #include "renderer/vulkan/VulkanHelpers.h"
 
 namespace {
@@ -148,7 +149,8 @@ void
 Cel::Renderer::Passes::draw_mesh(
     Query<Get<Entity, Handle<Asset::Primitive>, Handle<Asset::Material>>>&
         renderables,
-    ParallelResource<RenderGraph::PassServer>& passServer)
+    ParallelResource<RenderGraph::PassServer>& passServer,
+    Resource<RenderSettings>& settings)
 {
 
     VkCommandBuffer cmd;
@@ -175,6 +177,15 @@ Cel::Renderer::Passes::draw_mesh(
             .build();
 
     vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline.pipeline);
+
+    const auto debugPush = static_cast<uint32_t>(settings->view);
+
+    vkCmdPushConstants(cmd,
+                       pipeline.pipelineLayout,
+                       VK_SHADER_STAGE_ALL,
+                       0,
+                       sizeof(debugPush),
+                       &debugPush);
 
     const auto& indirect = access->get_resource(indirectBuffer);
 

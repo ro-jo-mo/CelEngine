@@ -96,3 +96,23 @@ public Texture2D allTextures[];
 [vk::binding(2, 0)]
 public TextureCube allCubeTextures[];
 
+// Normal mapped world space normal
+public float3
+get_normal(GeometryOut in, MaterialData material)
+{
+    // http://www.mikktspace.com/
+    let tangent = in.tangent.xyz;
+    let bitangent = in.tangent.w * cross(in.normal, tangent);
+
+    // Sampled from normal map
+    float3 tangentSpaceNormal =
+        allTextures[material.normalTextureIndex]
+            .Sample(allSamplers[material.normalSamplerIndex], in.uv)
+            .xyz;
+
+    tangentSpaceNormal = (2.0 * tangentSpaceNormal) - 1;
+
+    return normalize(tangentSpaceNormal.x * tangent +
+                     tangentSpaceNormal.y * bitangent +
+                     tangentSpaceNormal.z * in.normal);
+}

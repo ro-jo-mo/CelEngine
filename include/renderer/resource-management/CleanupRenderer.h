@@ -8,10 +8,10 @@ namespace Cel::Renderer {
 
 void
 cleanup_renderer(Resource<FinalCleanup>& cleanup,
-                 Resource<VulkanContext>& context);
-
-void
-cleanup_asset_server(Resource<Asset::AssetServer>& assetServer,
-                     Resource<Asset::SharedAssetData>& shared);
+                 Resource<VulkanContext>& context,
+                 Resource<Asset::AssetServer>& assetServer,
+                 Resource<Asset::SharedAssetData>& shared,
+                 Resource<VulkanResourceManager>& resourceManager,
+                 ParallelResource<RenderGraph::PassServer>& passServer);
 
 }

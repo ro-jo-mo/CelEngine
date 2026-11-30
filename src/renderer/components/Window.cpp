@@ -29,6 +29,27 @@ Renderer::Window::get_pixel_extent() const
 }
 
 void
+Renderer::apply_cursor_state(Resource<Window>& window)
+{
+    const Window::CursorState& state = window->cursorState;
+    if (state == window->appliedCursorState) {
+        return;
+    }
+
+    using enum Window::CursorState::GrabMode;
+    SDL_SetWindowRelativeMouseMode(window->window, state.grabMode == Locked);
+    SDL_SetWindowMouseGrab(window->window, state.grabMode == Confined);
+
+    if (state.isVisible) {
+        SDL_ShowCursor();
+    } else {
+        SDL_HideCursor();
+    }
+
+    window->appliedCursorState = state;
+}
+
+void
 Renderer::set_render_extent(Resource<RenderExtent>& renderExtent,
                             Resource<Swapchain>& swapchain)
 {

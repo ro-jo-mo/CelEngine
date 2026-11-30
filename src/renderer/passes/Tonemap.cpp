@@ -35,7 +35,7 @@ Cel::Renderer::Passes::register_tonemap(Resource<RenderExtent>& extent,
                          VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL)
             .build();
 
-    graph->add_pass(pass).after(Passes::drawMeshPass);
+    graph->add_pass(pass).after(Passes::skyboxPass);
 }
 
 void

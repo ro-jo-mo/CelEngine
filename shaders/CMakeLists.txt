@@ -77,5 +77,5 @@ add_custom_target(CelShaders ALL
         -DMANIFEST=${cel_shader_manifest}
         -P "${CMAKE_CURRENT_SOURCE_DIR}/CMakeDeleteOld.cmake"
         DEPENDS ${cel_spv_outputs}
-        SOURCES ${CEL_SHADER_SOURCES} common.slang CMakeDeleteOld.cmake
+        SOURCES ${CEL_SHADER_SOURCES} common.slang debug/debug_view.slang CMakeDeleteOld.cmake
         VERBATIM)

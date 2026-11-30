@@ -1,26 +1,7 @@
 #language slang 2026
 
 import common;
-
-float3
-get_normal(GeometryOut in, MaterialData material)
-{
-    // http://www.mikktspace.com/
-    let tangent = in.tangent.xyz;
-    let bitangent = in.tangent.w * cross(in.normal, tangent);
-
-    // Sampled from normal map
-    float3 tangentSpaceNormal =
-        allTextures[material.normalTextureIndex]
-            .Sample(allSamplers[material.normalSamplerIndex], in.uv)
-            .xyz;
-
-    tangentSpaceNormal = (2.0 * tangentSpaceNormal) - 1;
-
-    return normalize(tangentSpaceNormal.x * tangent +
-                     tangentSpaceNormal.y * bitangent +
-                     tangentSpaceNormal.z * in.normal);
-}
+import debug.debug_view;
 
 float3
 light_calculation(GeometryOut in,
@@ -34,7 +15,7 @@ light_calculation(GeometryOut in,
 {
     // https://en.wikipedia.org/wiki/Blinn%E2%80%93Phong_reflection_model
 
-    let SPECULAR_COLOUR = float3(0.1, 0.1, 0.1);
+    let SPECULAR_COLOUR = float3(0.2, 0.2, 0.2);
 
     let lambertian = max(dot(lightDir, normal), 0.0);
 
@@ -47,7 +28,8 @@ light_calculation(GeometryOut in,
         specular = pow(specAngle, 4.0);
     }
 
-    return (materialColour * lambertian * lightColour * intensity +
+    return intensity *
+           (materialColour * lambertian * lightColour +
             SPECULAR_COLOUR * specular * lightColour) /
            distance;
 }
@@ -96,7 +78,7 @@ point_light_calculation(GeometryOut in,
 
 [shader("fragment")]
 float4
-fragment_shader(GeometryOut in)
+fragment_shader(GeometryOut in, uniform uint debugPush)
 {
     let material = scene.materialBuffer[in.matIndex];
 
@@ -128,5 +110,5 @@ fragment_shader(GeometryOut in)
             in, normal, viewDir, materialColour.xyz, *light);
     }
 
-    return float4(out.xyz, 1.0);
+    return debug_view_output(debugPush, float4(out.xyz, 1.0), in);
 }

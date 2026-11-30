@@ -2,8 +2,10 @@
 
 #include "core/Plugin.h"
 #include "ecs/Resource.h"
+#include "renderer/components/Window.h"
 
 #include <SDL3/SDL_scancode.h>
+#include <optional>
 
 namespace Cel {
 namespace Input {
@@ -23,6 +25,9 @@ struct DebugUi
 {
     bool visible;
     SDL_Scancode toggleKey;
+
+    // The window's cursor state from before the UI was shown, restored on hide
+    std::optional<Renderer::Window::CursorState> savedCursorState;
 };
 
 struct DebugUiPlugin
@@ -36,9 +41,12 @@ void
 init_imgui(Resource<Renderer::VulkanContext>& context,
            Resource<Renderer::Window>& window);
 
-// Starts the ImGui frame. Runs after input is processed
+// Starts the ImGui frame. Runs after input is processed. Frees the cursor while
+// the UI is shown
 void
-debug_ui_begin(Resource<DebugUi>& ui, Resource<Input::Input>& input);
+debug_ui_begin(Resource<DebugUi>& ui,
+               Resource<Input::Input>& input,
+               Resource<Renderer::Window>& window);
 
 // Ends the ImGui frame & uploads any changed textures (font atlas). Runs after
 // the render extent is set for this frame

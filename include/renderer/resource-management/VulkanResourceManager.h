@@ -65,6 +65,8 @@ class VulkanResourceManager
 
     void update(const BranchingResourceTracker& tracker);
 
+    void cleanup();
+
     VkDevice device;
 
   protected:
@@ -110,6 +112,8 @@ class VulkanResourceManager
         void mark_clean(Handle<Res> handle);
 
         void flush();
+
+        void cleanup();
 
         std::unordered_map<Handle<Res>, Req> requirements;
         // We reuse handles that have been freed
@@ -235,6 +239,19 @@ VulkanResourceManager::ResourcePool<Res, Req>::flush()
     }
 
     freed.clear();
+}
+
+template<typename Res, typename Req>
+void
+VulkanResourceManager::ResourcePool<Res, Req>::cleanup()
+{
+    for (const auto& allocation : allocations | std::views::values) {
+        manager->deallocate(allocation);
+    }
+
+    for (const auto& [allocation, x, xx] : freed) {
+        manager->deallocate(allocation);
+    }
 }
 
 }
