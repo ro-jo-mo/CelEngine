@@ -2,6 +2,9 @@
 
 module common;
 
+// Constants
+public const static float PI = 3.1415926535897;
+
 public struct SceneData
 {
     public Vertex* vertexBuffer;
@@ -79,6 +82,7 @@ public struct GeometryOut
     public nointerpolation uint32_t matIndex;
 }
 
+// Base descriptor always bound
 [vk::binding(0, 0)]
 public ConstantBuffer<SceneData> scene;
 
@@ -116,3 +120,4 @@ get_normal(GeometryOut in, MaterialData material)
                      tangentSpaceNormal.y * bitangent +
                      tangentSpaceNormal.z * in.normal);
 }
+
