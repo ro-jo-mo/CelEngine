@@ -9,7 +9,6 @@ set(CEL_SHADER_SOURCES
         geometry.slang
         skybox.slang
         post-process/tonemap.slang
-        lighting/unlit.slang
         lighting/lit.slang
 )
 
