@@ -1,5 +1,7 @@
 #language slang 2026
 
+module brdf;
+
 import common;
 
 // https://google.github.io/filament/Filament.md.html
@@ -43,17 +45,38 @@ Fd_Lambert()
     return 1.0 / PI;
 }
 
-float3
+public float3
+calculate_diffuse_colour(float3 baseColour, float metallic)
+{
+    return (1.0 - metallic) * baseColour;
+}
+
+public float3
+calculate_f0(float3 baseColour, float metallic)
+{
+    // Default reflectance of 0.5:
+    // f_0 = 0.16 * reflectance^2 = 0.04
+    // for dielectrics
+    // For conductors f_0 follows the baseColour
+    return lerp(float3(0.04, 0.04, 0.04), baseColour, metallic);
+}
+
+public float
+calculate_linear_roughness(float perceptualRoughness)
+{
+    return perceptualRoughness * perceptualRoughness;
+}
+
+public float3
 BRDF(float3 viewDir,
      float3 lightDir,
      float3 normal,
      float3 diffuseColour,
+     float3 f0,
      float roughness,
      float metallic)
 {
-    let half = normalize(viewDir + l);
-
-    let f0 = 1.0 - metallic;
+    let half = normalize(viewDir + lightDir);
 
     let NoV = abs(dot(normal, viewDir)) + 1e-5;
     let NoL = clamp(dot(normal, lightDir), 0.0, 1.0);
@@ -69,7 +92,6 @@ BRDF(float3 viewDir,
 
     // diffuse BRDF
     let Fd = diffuseColour * Fd_Lambert();
+
+    return Fr + Fd;
 }
-// How is f0 calculated
-// diffuse colour based on metallic in docs
-// Where is light luminance used
