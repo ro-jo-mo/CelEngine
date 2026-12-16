@@ -15,9 +15,8 @@ Cel::Renderer::render_settings_ui(Resource<Ui::DebugUi>& ui,
 
     if (ImGui::Begin("Renderer")) {
 
-        const char* views[] = {
-            "Off", "Albedo", "Normals", "RoughnessMetallic", "Depth"
-        };
+        const char* views[] = { "Off",       "Albedo",   "Normals",
+                                "Roughness", "Metallic", "Depth" };
 
         static int selected_view_index = 0;
 

@@ -64,7 +64,8 @@ calculate_f0(float3 baseColour, float metallic)
 public float
 calculate_linear_roughness(float perceptualRoughness)
 {
-    return perceptualRoughness * perceptualRoughness;
+    let roughness = clamp(perceptualRoughness, 0.045, 1.0);
+    return roughness*roughness;
 }
 
 public float3
@@ -93,5 +94,5 @@ BRDF(float3 viewDir,
     // diffuse BRDF
     let Fd = diffuseColour * Fd_Lambert();
 
-    return Fr + Fd;
+    return (Fr + Fd) * NoL;
 }

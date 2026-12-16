@@ -88,7 +88,8 @@ void
 Time::register_schedule()
 {
     if constexpr (Schedule::IsFixed) {
-        fixedDeltas[typeid(typename Schedule::ScheduleEnum)] = Schedule::Tick;
+        fixedDeltas[typeid(typename Schedule::ScheduleEnum)] =
+            1.0 / Schedule::Tick;
         fixedUpdateIntervals[typeid(typename Schedule::ScheduleEnum)] =
             std::chrono::steady_clock::now();
     }

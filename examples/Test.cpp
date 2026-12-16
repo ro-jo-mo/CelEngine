@@ -69,7 +69,7 @@ spawn_asset(Resource<World>& world,
     world->spawn(Renderer::DirectionalLight{
         .direction = glm::normalize(glm::vec3{ 0, -1, -0.2 }),
         .colour = { 1, 0.9, 0.85 },
-        .intensity = .1 });
+        .intensity = 1.0 });
 }
 
 void

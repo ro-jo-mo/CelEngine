@@ -19,7 +19,7 @@ struct SharedLightData
         let lighting = BRDF(
             viewDir, lightDir, normal, diffuseColour, f0, roughness, metallic);
 
-        return lighting * intensity;
+        return lighting * lightColour * intensity;
     }
 }
 
@@ -64,10 +64,12 @@ get_shared_data(GeometryOut in)
         allTextures[material.metalRoughnessTextureIndex].Sample(
             allSamplers[material.metalRoughnessSamplerIndex], in.uv);
 
-    let roughness = calculate_linear_roughness(roughnessMetallic.g);
-    let metallic = roughnessMetallic.b;
+    let roughness = calculate_linear_roughness(roughnessMetallic.g) *
+                    material.metalRoughFactors.g;
+    let metallic = roughnessMetallic.b * material.metalRoughFactors.b;
 
-    let diffuseColour = calculate_diffuse_colour(baseColour, metallic);
+    let diffuseColour = calculate_diffuse_colour(
+        baseColour * material.colorFactors.rgb, metallic);
 
     let f0 = calculate_f0(baseColour, metallic);
 

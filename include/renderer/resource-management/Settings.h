@@ -16,7 +16,8 @@ struct RenderSettings
         Off,
         Albedo,
         Normals,
-        RoughnessMetallic,
+        Roughness,
+        Metallic,
         Depth
     };
 

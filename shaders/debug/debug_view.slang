@@ -11,8 +11,8 @@ public enum DebugView
     Off = 0,
     Albedo = 1,
     Normals = 2,
-    RoughnessMetallic = 3,
-    Depth = 4,
+    Roughness = 3,
+    Metallic = 4
 }
 
 public float4
@@ -32,12 +32,25 @@ debug_view_output(uint push, float4 lit, GeometryOut in)
             // Remap world space normal from [-1, 1] to [0, 1]
             return float4(get_normal(in, material) * 0.5 + 0.5, 1.0);
 
-        case DebugView.RoughnessMetallic: {
+        case DebugView.Roughness: {
             // gltf packs roughness -> g metallic -> b
-            let metalRough =
-                allTextures[material.metalRoughnessTextureIndex].Sample(
-                    allSamplers[material.metalRoughnessSamplerIndex], in.uv);
-            return float4(0.0, metalRough.g, metalRough.b, 1.0);
+            let rough =
+                allTextures[material.metalRoughnessTextureIndex]
+                    .Sample(allSamplers[material.metalRoughnessSamplerIndex],
+                            in.uv)
+                    .g;
+
+            return float4(rough, rough, rough, 1.0);
+        }
+        case DebugView.Metallic: {
+            // gltf packs roughness -> g metallic -> b
+            let metallic =
+                allTextures[material.metalRoughnessTextureIndex]
+                    .Sample(allSamplers[material.metalRoughnessSamplerIndex],
+                            in.uv)
+                    .b;
+
+            return float4(metallic, metallic, metallic, 1.0);
         }
 
         default:

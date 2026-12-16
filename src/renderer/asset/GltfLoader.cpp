@@ -397,12 +397,12 @@ GltfLoader::load_samplers(const fastgltf::Asset& asset, GltfData& data)
     data.samplers.reserve(asset.samplers.size());
     for (const auto& gltfSampler : asset.samplers) {
         const auto minFilter =
-            gltfSampler.minFilter.value_or(fastgltf::Filter::Nearest);
+            gltfSampler.minFilter.value_or(fastgltf::Filter::Linear);
 
         data.samplers.push_back(SamplerSettings{
             .min = extract_filter(minFilter),
             .mag = extract_filter(
-                gltfSampler.magFilter.value_or(fastgltf::Filter::Nearest)),
+                gltfSampler.magFilter.value_or(fastgltf::Filter::Linear)),
             .mipmapMode = extract_mip_map(minFilter),
             .addressU = extract_wrap(gltfSampler.wrapS),
             .addressV = extract_wrap(gltfSampler.wrapT),
